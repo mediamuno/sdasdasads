@@ -11,11 +11,11 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ThemeKind {
     /// Muno graphite dark (default).
-    #[default]
     Dark,
     /// Slightly lighter graphite panels.
     Medium,
     Light,
+    #[default]
     AuroraMint,
     MidnightLavender,
     ObsidianBlue,
