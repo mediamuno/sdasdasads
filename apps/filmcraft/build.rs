@@ -56,7 +56,7 @@ fn main() {
         println!("cargo:rustc-env=FILMCRAFT_BUILT_COMMIT={sha}");
         version
     } else {
-        std::env::var("CARGO_PKG_VERSION").unwrap_or_default()
+        std::env::var("MUNO_VERSION").unwrap_or_else(|_| "0.1.0-experimental".to_owned())
     };
     println!("cargo:rustc-env=FILMCRAFT_BUILT_VERSION={built_version}");
 
