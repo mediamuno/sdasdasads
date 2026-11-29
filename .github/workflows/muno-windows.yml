@@ -1,7 +1,7 @@
 name: Muno VideoEditor - Windows x64
 on:
   push:
-    branches: [muno/v0.1-experimental]
+    branches: [main, muno/v0.1-experimental]
   workflow_dispatch:
 
 permissions:
