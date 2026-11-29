@@ -687,16 +687,21 @@ fn workspace_root(name: &str) -> Node<PanelKind> {
             ),
             hsplit(Ratio(0.26), tabs(&[Project, MediaBrowser, Libraries, Info, Effects, Markers, History], 0), bottom_editing()),
         ),
-        // Editing (default), Learning, Review — Premiere 26 factory layout:
-        // top: Source group | Program | Properties; bottom: Project group | Tools | Timeline | Meters.
+        // Muno Editing workspace: a DaVinci-inspired media pool | program viewer | inspector
+        // across the upper area, with a wide timeline below. Source and specialist panels remain
+        // available as tabs; every panel is still reachable from Window > Panels.
         _ => vsplit(
-            Ratio(0.57),
+            Ratio(0.64),
             hsplit(
-                Ratio(0.72),
-                hsplit(Ratio(0.5), tabs(&[Source, EffectControls, AudioClipMixer, Metadata], 0), tabs(&[Program], 0)),
-                tabs(&[Properties, EssentialGraphics, Text], 0),
+                Ratio(0.24),
+                tabs(&[Project, MediaBrowser, Libraries, Source, Info, History], 0),
+                hsplit(
+                    Ratio(0.73),
+                    tabs(&[Program], 0),
+                    tabs(&[Properties, EffectControls, LumetriColor, EssentialGraphics, Text, Effects, AudioClipMixer, Metadata, Markers], 0),
+                ),
             ),
-            hsplit(Ratio(0.29), tabs(&[Project, MediaBrowser, Libraries, Info, Effects, Markers, History], 0), bottom_editing()),
+            bottom_editing(),
         ),
     }
 }
