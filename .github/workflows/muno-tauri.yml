@@ -1,0 +1,25 @@
+name: Muno Tauri prototype Windows
+on:
+  push:
+    branches: ['muno/tauri-experimental']
+    paths: ['muno-tauri/**', '.github/workflows/muno-tauri.yml']
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: muno-tauri
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm install
+      - run: npm run tauri -- build --no-bundle
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Muno-Tauri-UI-prototype
+          path: muno-tauri/src-tauri/target/release/muno-videoeditor.exe
+          if-no-files-found: error

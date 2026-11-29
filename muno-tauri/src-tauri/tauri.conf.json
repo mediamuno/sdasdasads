@@ -1,0 +1,28 @@
+{
+  "productName": "Muno VideoEditor",
+  "version": "0.1.0",
+  "identifier": "com.mediamuno.videoeditor",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Muno VideoEditor",
+        "width": 1280,
+        "height": 800,
+        "minWidth": 900,
+        "minHeight": 600
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' blob:"
+    }
+  },
+  "bundle": {
+    "active": false
+  }
+}
