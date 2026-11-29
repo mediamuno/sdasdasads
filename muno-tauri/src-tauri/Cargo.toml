@@ -7,3 +7,6 @@ edition = "2021"
 tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = [] }
+filmcraft-engine = { path = "../../crates/engine" }
+serde_json = "1"
+tauri-plugin-dialog = "2"
