@@ -65,7 +65,7 @@ fn app_icon() -> egui::IconData {
         (include_bytes!("../../../assets/app-icon/filmcraft-macos-512.png"), include_bytes!("../../../assets/app-icon/filmcraft-nightly-macos-512.png"));
     #[cfg(not(target_os = "macos"))]
     let (stable, nightly): (&[u8], &[u8]) = (
-        include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.filmcraft.png"),
+        include_bytes!("../../../assets/app-icon/muno-videoeditor.png"),
         include_bytes!("../../../assets/app-icon/filmcraft-nightly.png"),
     );
     let png = if build_flavor::COMPILED == build_flavor::BuildFlavor::NightlyV1 { nightly } else { stable };
@@ -248,6 +248,13 @@ fn main() -> eframe::Result {
     if nightly && (launch.control_port.is_some() || launch.control_input_only) {
         eprintln!("filmcraft: a nightly-v1 start does not start the stable control server; drive FilmCraft Nightly through ArtCraft Launcher");
         std::process::exit(2);
+    }
+    // Keep Muno preferences, autosaves and recovery separate from FilmCraft.
+    #[cfg(target_os = "windows")]
+    if launch.data_dir.is_none() && launch_profile::current().root().is_none() {
+        if let Some(appdata) = std::env::var_os("APPDATA") {
+            let _ = filmcraft_engine::autosave::set_data_dir_override(std::path::PathBuf::from(appdata).join("MunoVideoEditor"));
+        }
     }
     let data_root = launch.data_dir.clone().or_else(default_data_dir);
     let log_dir = data_root.as_ref().map(|d| d.join(logging::LOG_DIR));
@@ -545,13 +552,11 @@ fn app_creator(
                         log::error!("{e}");
                     }
                 }
-                None => {
-                    let _ = session.execute("file.openDemoProject", json!({}));
-                }
+                // Muno starts clean when there is no recent project.
+                // Never seed the editor with FilmCraft's sample/demo project.
+                None => {}
             }
         } else if !startup_flag && session.prefs.general.at_startup == "emptyProject" {
-        } else if demo {
-            let _ = session.execute("file.openDemoProject", json!({}));
         }
         if !media.is_empty() {
             let _ = session.execute("file.import", json!({"paths": media}));
@@ -564,7 +569,8 @@ fn app_creator(
             }
         }
         let mut app = FilmcraftApp::new(session);
-        app.set_startup_update_check(session_notice.is_none());
+        // Muno uses its own release channel; never update from FilmCraft upstream.
+        app.disable_updates();
         if let Some(health) = session_notice {
             // Updated by ArtCraft Launcher, never by the stable updater.
             app.disable_updates();

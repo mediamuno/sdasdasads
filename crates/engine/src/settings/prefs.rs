@@ -91,11 +91,17 @@ pub struct AppearancePrefs {
 impl Default for AppearancePrefs {
     fn default() -> Self {
         Self {
-            color_theme: "darkest".into(),
+            color_theme: "aurora-mint".into(),
             appearance_mode: "dark".into(),
-            dark_theme: "darkest".into(),
+            dark_theme: "aurora-mint".into(),
             light_theme: "light".into(),
-            favorite_themes: Vec::new(),
+            favorite_themes: vec![
+                "aurora-mint".into(),
+                "midnight-lavender".into(),
+                "obsidian-blue".into(),
+                "crimson-cinema".into(),
+                "pure-amoled".into(),
+            ],
             accessible_contrast: false,
             highlight_color: DEFAULT_HIGHLIGHT.into(),
             ui_scale: "auto".into(),
@@ -152,7 +158,7 @@ impl AppearancePrefs {
     }
 }
 
-pub const DEFAULT_HIGHLIGHT: &str = "#2f6bdf";
+pub const DEFAULT_HIGHLIGHT: &str = "#79e2c2";
 
 /// Settings ▸ Audio Hardware (the cpal output on desktop).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

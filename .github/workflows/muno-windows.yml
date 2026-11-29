@@ -1,0 +1,68 @@
+name: Muno VideoEditor - Windows x64
+on:
+  push:
+    branches: [main, muno/v0.1-experimental]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Keep one Windows compile per branch; rapid commits cancel stale builds.
+concurrency:
+  group: muno-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout Muno source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install Rust 1.95
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.95.0"
+      - name: Rust build cache
+        uses: Swatinem/rust-cache@v2
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generate original Muno Windows icon
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check pillow
+          python -c "from PIL import Image; img = Image.open('assets/app-icon/muno-videoeditor.png').convert('RGBA'); img.save('assets/app-icon/muno-videoeditor.ico', format='ICO', sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)])"
+          if (!(Test-Path 'assets/app-icon/muno-videoeditor.ico')) { throw 'Icon generation failed' }
+      - name: Compile Muno VideoEditor for Windows
+        shell: pwsh
+        env:
+          FILMCRAFT_BUILD_CHANNEL: stable
+          FILMCRAFT_REQUIRE_WINRES: "1"
+        run: |
+          cargo build --release --locked -p filmcraft
+          if ($LASTEXITCODE -ne 0) { throw 'Rust build failed' }
+      - name: Create portable application
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          Copy-Item target/release/filmcraft.exe dist/MunoVideoEditor.exe
+          Copy-Item LICENSE-MIT, LICENSE-APACHE, NOTICE dist/
+          @'
+          MUNO VIDEOEDITOR 0.1 EXPERIMENTAL
+          Based on FilmCraft v0.21.0 (MIT OR Apache-2.0).
+          This is an independent derivative and is not an official FilmCraft release.
+          The included license and attribution notices must be retained.
+          Auto-updates from the upstream FilmCraft release channel are disabled.
+          Run MunoVideoEditor.exe on Windows x64.
+          '@ | Set-Content -Path dist/README.txt
+      - name: Upload Windows executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: MunoVideoEditor-0.1-Windows-x64
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30

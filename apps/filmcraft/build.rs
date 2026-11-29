@@ -13,7 +13,7 @@ mod build_channel;
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
-    println!("cargo:rerun-if-changed=../../assets/app-icon/filmcraft.ico");
+    println!("cargo:rerun-if-changed=../../assets/app-icon/muno-videoeditor.ico");
     println!("cargo:rerun-if-changed=../../assets/app-icon/filmcraft-nightly.ico");
     println!("cargo:rerun-if-env-changed=FILMCRAFT_REQUIRE_WINRES");
     println!("cargo:rerun-if-env-changed=FILMCRAFT_BUILD_CHANNEL");
@@ -56,7 +56,7 @@ fn main() {
         println!("cargo:rustc-env=FILMCRAFT_BUILT_COMMIT={sha}");
         version
     } else {
-        std::env::var("CARGO_PKG_VERSION").unwrap_or_default()
+        std::env::var("MUNO_VERSION").unwrap_or_else(|_| "0.1.0-experimental".to_owned())
     };
     println!("cargo:rustc-env=FILMCRAFT_BUILT_VERSION={built_version}");
 
@@ -71,11 +71,11 @@ mod windows {
     pub fn embed_resources(nightly: bool, version: &str) {
         let mut res = winresource::WindowsResource::new();
         res.set_icon(super::build_channel::windows_icon_path(nightly))
-            .set("ProductName", if nightly { "FilmCraft Nightly" } else { "FilmCraft" })
-            .set("FileDescription", if nightly { "FilmCraft Nightly video editor" } else { "FilmCraft video editor" })
+            .set("ProductName", if nightly { "FilmCraft Nightly" } else { "Muno VideoEditor" })
+            .set("FileDescription", if nightly { "FilmCraft Nightly video editor" } else { "Muno VideoEditor · Experimental" })
             .set("LegalCopyright", "Copyright (c) the FilmCraft contributors. MIT OR Apache-2.0.")
-            .set("OriginalFilename", "filmcraft.exe")
-            .set("InternalName", "filmcraft");
+            .set("OriginalFilename", "MunoVideoEditor.exe")
+            .set("InternalName", "MunoVideoEditor");
         if nightly {
             // The Launcher verifies the PE ProductVersion against the exact feed identity, not FileVersion.
             res.set("ProductVersion", version);

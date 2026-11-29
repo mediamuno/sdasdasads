@@ -1,7 +1,7 @@
 //! Design tokens. Every widget reads colours/sizes from [`Tokens`] so themes apply everywhere.
 //!
-//! The default theme follows the look of Premiere Pro's current dark UI (values measured from
-//! black-box screenshots, see `plan/premiere/02-ui-ux.md`); fonts are Inter + JetBrains Mono (OFL).
+//! Muno's graphite-and-violet dark visual system: restrained contrast, compact professional
+//! controls and a DaVinci-inspired workspace direction. Fonts are Inter + JetBrains Mono (OFL).
 
 use std::sync::Arc;
 
@@ -10,12 +10,17 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ThemeKind {
-    /// Premiere-style darkest (default).
-    #[default]
+    /// Muno graphite dark (default).
     Dark,
-    /// Slightly lighter grey panels (Premiere's brightness slider mid position).
+    /// Slightly lighter graphite panels.
     Medium,
     Light,
+    #[default]
+    AuroraMint,
+    MidnightLavender,
+    ObsidianBlue,
+    CrimsonCinema,
+    PureAmoled,
 }
 
 impl ThemeKind {
@@ -25,13 +30,23 @@ impl ThemeKind {
             ThemeKind::Dark => "darkest",
             ThemeKind::Medium => "dark",
             ThemeKind::Light => "light",
+            ThemeKind::AuroraMint => "aurora-mint",
+            ThemeKind::MidnightLavender => "midnight-lavender",
+            ThemeKind::ObsidianBlue => "obsidian-blue",
+            ThemeKind::CrimsonCinema => "crimson-cinema",
+            ThemeKind::PureAmoled => "pure-amoled",
         }
     }
     pub fn from_pref(s: &str) -> ThemeKind {
         match s {
             "dark" => ThemeKind::Medium,
             "light" => ThemeKind::Light,
-            _ => ThemeKind::Dark,
+            "midnight-lavender" => ThemeKind::MidnightLavender,
+            "obsidian-blue" => ThemeKind::ObsidianBlue,
+            "crimson-cinema" => ThemeKind::CrimsonCinema,
+            "pure-amoled" => ThemeKind::PureAmoled,
+            "aurora-mint" => ThemeKind::AuroraMint,
+            _ => ThemeKind::AuroraMint,
         }
     }
     pub fn from_name(s: &str) -> Option<ThemeKind> {
@@ -39,6 +54,11 @@ impl ThemeKind {
             "dark" | "darkest" => Some(ThemeKind::Dark),
             "medium" | "grey" | "gray" => Some(ThemeKind::Medium),
             "light" => Some(ThemeKind::Light),
+            "aurora mint" | "aurora-mint" => Some(ThemeKind::AuroraMint),
+            "midnight lavender" | "midnight-lavender" => Some(ThemeKind::MidnightLavender),
+            "obsidian blue" | "obsidian-blue" => Some(ThemeKind::ObsidianBlue),
+            "crimson cinema" | "crimson-cinema" => Some(ThemeKind::CrimsonCinema),
+            "pure amoled" | "pure-amoled" => Some(ThemeKind::PureAmoled),
             _ => None,
         }
     }
@@ -151,33 +171,33 @@ pub struct Tokens {
 
 impl Tokens {
     pub fn for_kind(kind: ThemeKind) -> Self {
-        // Measured from Premiere 26 "Darkest" (plan/premiere/02-ui-ux.md §1).
+        // Muno graphite surfaces with a restrained violet accent.
         let dark = Tokens {
             kind,
-            app_bg: Color32::from_rgb(0, 0, 0),
-            header_bg: Color32::from_rgb(0x1d, 0x1d, 0x1d),
-            panel_bg: Color32::from_rgb(0x1d, 0x1d, 0x1d),
-            tab_bg: Color32::from_rgb(0x1d, 0x1d, 0x1d),
+            app_bg: Color32::from_rgb(0x0e, 0x0e, 0x12),
+            header_bg: Color32::from_rgb(0x15, 0x15, 0x1c),
+            panel_bg: Color32::from_rgb(0x1a, 0x1a, 0x22),
+            tab_bg: Color32::from_rgb(0x20, 0x20, 0x29),
             tab_text: Color32::from_rgb(0xb0, 0xb0, 0xb0),
-            tab_text_active: Color32::from_rgb(0xd1, 0xd1, 0xd1),
-            focus: Color32::from_rgb(0x57, 0x94, 0xec),
-            accent: Color32::from_rgb(0x2f, 0x6b, 0xdf),
-            accent_hover: Color32::from_rgb(0x3f, 0x7c, 0xe8),
-            text: Color32::from_rgb(0xd1, 0xd1, 0xd1),
-            text_dim: Color32::from_rgb(0xb0, 0xb0, 0xb0),
+            tab_text_active: Color32::from_rgb(0xeb, 0xe6, 0xf8),
+            focus: Color32::from_rgb(0x9e, 0x86, 0xe4),
+            accent: Color32::from_rgb(0xa7, 0x8b, 0xfa),
+            accent_hover: Color32::from_rgb(0xbb, 0xa4, 0xff),
+            text: Color32::from_rgb(0xe7, 0xe7, 0xf1),
+            text_dim: Color32::from_rgb(0xb6, 0xb4, 0xc6),
             text_faint: Color32::from_rgb(0x6e, 0x6e, 0x6e),
-            icon: Color32::from_rgb(0xb0, 0xb0, 0xb0),
-            icon_active: Color32::from_rgb(0xd1, 0xd1, 0xd1),
-            hover: Color32::from_rgb(0x2c, 0x2c, 0x2c),
-            pressed: Color32::from_rgb(0x4b, 0x4b, 0x4b),
-            field_bg: Color32::from_rgb(0x0e, 0x0e, 0x0e),
-            field_border: Color32::from_rgb(0x30, 0x30, 0x30),
-            separator: Color32::from_rgb(0x30, 0x30, 0x30),
-            row_alt: Color32::from_rgb(0x21, 0x21, 0x21),
-            row_selected: Color32::from_rgb(0x33, 0x33, 0x33),
-            hot_text: Color32::from_rgb(0x40, 0x96, 0xf3),
-            pill_active_bg: Color32::from_rgb(0x3a, 0x3a, 0x3a),
-            clip_bar_bg: Color32::from_rgb(58, 58, 70),
+            icon: Color32::from_rgb(0xb5, 0xb2, 0xc5),
+            icon_active: Color32::from_rgb(0xed, 0xe5, 0xff),
+            hover: Color32::from_rgb(0x2f, 0x2b, 0x3d),
+            pressed: Color32::from_rgb(0x3c, 0x34, 0x50),
+            field_bg: Color32::from_rgb(0x11, 0x11, 0x18),
+            field_border: Color32::from_rgb(0x39, 0x36, 0x46),
+            separator: Color32::from_rgb(0x35, 0x32, 0x41),
+            row_alt: Color32::from_rgb(0x20, 0x20, 0x2b),
+            row_selected: Color32::from_rgb(0x45, 0x39, 0x5a),
+            hot_text: Color32::from_rgb(0xc5, 0xb1, 0xff),
+            pill_active_bg: Color32::from_rgb(0x43, 0x36, 0x58),
+            clip_bar_bg: Color32::from_rgb(58, 49, 78),
             control_surface: Color32::from_rgb(0x24, 0x24, 0x24),
             control_well: Color32::from_rgb(0x10, 0x10, 0x10),
             control_border: Color32::from_rgb(0x50, 0x50, 0x50),
@@ -219,27 +239,60 @@ impl Tokens {
             scroll_thumb_hover: Color32::from_gray(0x6a),
             vertical_scroll_thumb: Color32::from_gray(80),
             disabled_clip_bg: Color32::from_gray(0x2a),
-            tl_bg: Color32::from_rgb(0x1d, 0x1d, 0x1d),
-            tl_track_bg: Color32::from_rgb(0x1d, 0x1d, 0x1d),
-            tl_track_bg_alt: Color32::from_rgb(0x1d, 0x1d, 0x1d),
-            tl_header_bg: Color32::from_rgb(0x1d, 0x1d, 0x1d),
-            tl_ruler_bg: Color32::from_rgb(0x1d, 0x1d, 0x1d),
+            tl_bg: Color32::from_rgb(0x17, 0x17, 0x20),
+            tl_track_bg: Color32::from_rgb(0x1c, 0x1c, 0x25),
+            tl_track_bg_alt: Color32::from_rgb(0x19, 0x19, 0x22),
+            tl_header_bg: Color32::from_rgb(0x20, 0x20, 0x2a),
+            tl_ruler_bg: Color32::from_rgb(0x19, 0x19, 0x22),
             tl_ruler_tick: Color32::from_rgb(0x8d, 0x8d, 0x8d),
             tl_ruler_text: Color32::from_rgb(0xb0, 0xb0, 0xb0),
-            playhead: Color32::from_rgb(0x58, 0x95, 0xec),
-            track_target: Color32::from_rgb(0x26, 0x5b, 0xc1),
+            playhead: Color32::from_rgb(0xbb, 0xa1, 0xff),
+            track_target: Color32::from_rgb(0x78, 0x55, 0xbe),
             in_out_shade: Color32::from_rgb(0x3f, 0x3f, 0x3f),
-            clip_selected_border: Color32::from_rgb(0xeb, 0xeb, 0xeb),
+            clip_selected_border: Color32::from_rgb(0xe2, 0xce, 0xff),
             render_red: Color32::from_rgb(0xe3, 0x48, 0x50),
             render_yellow: Color32::from_rgb(0xf0, 0xf0, 0x4f),
             render_green: Color32::from_rgb(0x2d, 0x9d, 0x78),
-            monitor_bg: Color32::from_rgb(0x1d, 0x1d, 0x1d),
-            timecode: Color32::from_rgb(0x40, 0x96, 0xf3),
+            monitor_bg: Color32::from_rgb(0x12, 0x12, 0x19),
+            timecode: Color32::from_rgb(0xc5, 0xb1, 0xff),
             danger: Color32::from_rgb(0xdc, 0x51, 0x3d),
-            radius: 0.0,
+            radius: 5.0,
             radius_sm: 4.0,
             gap: 4.0,
-            tab_h: 32.0,
+            tab_h: 34.0,
+        };
+        let themed = |kind: ThemeKind, app: [u8; 3], header: [u8; 3], panel: [u8; 3], tab: [u8; 3], field: [u8; 3], accent: [u8; 3], accent_hover: [u8; 3], text: [u8; 3], text_dim: [u8; 3], separator: [u8; 3]| Tokens {
+            kind,
+            app_bg: Color32::from_rgb(app[0], app[1], app[2]),
+            header_bg: Color32::from_rgb(header[0], header[1], header[2]),
+            panel_bg: Color32::from_rgb(panel[0], panel[1], panel[2]),
+            tab_bg: Color32::from_rgb(tab[0], tab[1], tab[2]),
+            field_bg: Color32::from_rgb(field[0], field[1], field[2]),
+            accent: Color32::from_rgb(accent[0], accent[1], accent[2]),
+            accent_hover: Color32::from_rgb(accent_hover[0], accent_hover[1], accent_hover[2]),
+            focus: Color32::from_rgb(accent[0], accent[1], accent[2]),
+            tab_text_active: Color32::from_rgb(text[0], text[1], text[2]),
+            text: Color32::from_rgb(text[0], text[1], text[2]),
+            text_dim: Color32::from_rgb(text_dim[0], text_dim[1], text_dim[2]),
+            icon_active: Color32::from_rgb(text[0], text[1], text[2]),
+            field_border: Color32::from_rgb(separator[0], separator[1], separator[2]),
+            separator: Color32::from_rgb(separator[0], separator[1], separator[2]),
+            row_selected: Color32::from_rgb(accent[0] / 3, accent[1] / 3, accent[2] / 3),
+            hot_text: Color32::from_rgb(accent_hover[0], accent_hover[1], accent_hover[2]),
+            pill_active_bg: Color32::from_rgb(accent[0] / 4, accent[1] / 4, accent[2] / 4),
+            clip_bar_bg: Color32::from_rgb(accent[0] / 3, accent[1] / 3, accent[2] / 3),
+            hover: Color32::from_rgb(tab[0].saturating_add(12), tab[1].saturating_add(12), tab[2].saturating_add(12)),
+            pressed: Color32::from_rgb(tab[0].saturating_add(20), tab[1].saturating_add(20), tab[2].saturating_add(20)),
+            tl_bg: Color32::from_rgb(app[0], app[1], app[2]),
+            tl_track_bg: Color32::from_rgb(panel[0], panel[1], panel[2]),
+            tl_track_bg_alt: Color32::from_rgb(tab[0], tab[1], tab[2]),
+            tl_header_bg: Color32::from_rgb(tab[0], tab[1], tab[2]),
+            tl_ruler_bg: Color32::from_rgb(panel[0], panel[1], panel[2]),
+            playhead: Color32::from_rgb(accent_hover[0], accent_hover[1], accent_hover[2]),
+            track_target: Color32::from_rgb(accent[0] / 2, accent[1] / 2, accent[2] / 2),
+            monitor_bg: Color32::from_rgb(app[0], app[1], app[2]),
+            timecode: Color32::from_rgb(accent_hover[0], accent_hover[1], accent_hover[2]),
+            ..dark
         };
         match kind {
             ThemeKind::Dark => dark,
@@ -259,6 +312,11 @@ impl Tokens {
                 hover: Color32::from_rgb(64, 64, 64),
                 ..dark
             },
+            ThemeKind::AuroraMint => themed(kind, [0x0b,0x11,0x12], [0x10,0x19,0x1a], [0x15,0x20,0x21], [0x1b,0x29,0x2a], [0x0e,0x18,0x19], [0x79,0xe2,0xc2], [0x9a,0xf0,0xd8], [0xea,0xf7,0xf4], [0xa9,0xc7,0xc0], [0x2a,0x42,0x3d]),
+            ThemeKind::MidnightLavender => themed(kind, [0x10,0x0d,0x19], [0x18,0x14,0x25], [0x20,0x1a,0x30], [0x2a,0x22,0x3b], [0x16,0x12,0x22], [0xb9,0x9a,0xff], [0xd0,0xbc,0xff], [0xf2,0xed,0xff], [0xc0,0xb7,0xd6], [0x4a,0x3b,0x65]),
+            ThemeKind::ObsidianBlue => themed(kind, [0x09,0x10,0x18], [0x0e,0x18,0x25], [0x13,0x20,0x30], [0x19,0x2a,0x3c], [0x0c,0x18,0x25], [0x62,0xb6,0xff], [0x8c,0xcc,0xff], [0xe9,0xf4,0xff], [0xa9,0xc2,0xd9], [0x2a,0x48,0x66]),
+            ThemeKind::CrimsonCinema => themed(kind, [0x16,0x0b,0x0e], [0x20,0x10,0x15], [0x2a,0x16,0x1c], [0x35,0x1c,0x24], [0x1d,0x0f,0x14], [0xf0,0x5a,0x70], [0xff,0x83,0x94], [0xff,0xee,0xf0], [0xd9,0xb4,0xba], [0x5a,0x2c,0x38]),
+            ThemeKind::PureAmoled => themed(kind, [0x00,0x00,0x00], [0x05,0x05,0x05], [0x0b,0x0b,0x0b], [0x12,0x12,0x12], [0x04,0x04,0x04], [0x8b,0x9d,0xff], [0xb0,0xbc,0xff], [0xf5,0xf5,0xf7], [0xb3,0xb3,0xba], [0x30,0x30,0x36]),
             ThemeKind::Light => Tokens {
                 app_bg: Color32::from_rgb(180, 180, 180),
                 header_bg: Color32::from_rgb(214, 214, 214),
@@ -337,7 +395,7 @@ impl Tokens {
     /// the focus outline, the playhead, timecodes, drag values and track targeting) and accessible
     /// colour contrast (brighter secondary text and borders).
     pub fn with_appearance(mut self, highlight: Option<[u8; 3]>, accessible_contrast: bool) -> Self {
-        if let Some([r, g, b]) = highlight {
+        if let Some([r, g, b]) = highlight.filter(|rgb| Some(*rgb) != filmcraft_engine::settings::parse_hex(filmcraft_engine::settings::DEFAULT_HIGHLIGHT)) {
             let c = Color32::from_rgb(r, g, b);
             // A highlight of the user's own also colours the theme's other blues: the same hue, as
             // much more or less saturated and bright as each of them is than the theme's highlight.
