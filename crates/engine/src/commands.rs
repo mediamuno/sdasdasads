@@ -1631,26 +1631,6 @@ fn build() -> Vec<CommandSpec> {
             // the project as `project_inspect` names it (#1545: an agent needs no extra round trip)
             Ok(json!({"name": name, "revision": s.revision}))
         }),
-        cmd!("file.openDemoProject", "Demo Project", ["File", "New"], None, "{}", always, |s, _| {
-            let (p, seq) = crate::demo::demo_project(&s.media);
-            s.project = std::sync::Arc::new(p);
-            s.project_instance = std::sync::Arc::new(());
-            s.document_epoch = s.document_epoch.wrapping_add(1);
-            s.history = Default::default();
-            s.history.limit = 200;
-            s.state = crate::Session::default().state;
-            s.state.active_sequence = Some(seq);
-            s.state.open_sequences = vec![seq];
-            s.state.playheads.insert(seq, FrameRate::FPS_23_976.tick_of(4 * 24 + 6));
-            if s.path.take().is_some() {
-                s.previews.reset_temp();
-            }
-            s.revision += 1;
-            s.saved_revision = s.revision;
-            s.events.push(crate::Event::ProjectChanged { revision: s.revision });
-            s.events.push(crate::Event::OpenSequence(seq));
-            Ok(json!({"sequence": seq.0}))
-        }),
         cmd!(
             "file.newSequence",
             "Sequence…",
