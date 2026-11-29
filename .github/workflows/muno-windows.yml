@@ -1,7 +1,7 @@
 name: Muno VideoEditor - Windows x64
 on:
   push:
-    branches: [main, muno/v0.1-experimental]
+    branches: [main, muno/v0.1-experimental, muno/tauri-experimental]
   workflow_dispatch:
 
 permissions:
@@ -43,7 +43,9 @@ jobs:
           FILMCRAFT_BUILD_CHANNEL: stable
           FILMCRAFT_REQUIRE_WINRES: "1"
         run: |
-          cargo build --release --locked -p filmcraft
+          cargo test --locked -p filmcraft-engine -p filmcraft-ui-egui --lib
+          if ($LASTEXITCODE -ne 0) { throw 'Native editor tests failed' }
+          cargo build --release --locked -p filmcraft --features whisper
           if ($LASTEXITCODE -ne 0) { throw 'Rust build failed' }
       - name: Create portable application
         shell: pwsh
@@ -62,7 +64,7 @@ jobs:
       - name: Upload Windows executable
         uses: actions/upload-artifact@v4
         with:
-          name: MunoVideoEditor-0.1-Windows-x64
+          name: MunoVideoEditor-Native-FilmCraft-Windows-x64
           path: dist/
           if-no-files-found: error
           retention-days: 30
