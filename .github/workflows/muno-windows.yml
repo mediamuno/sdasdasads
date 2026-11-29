@@ -7,6 +7,11 @@ on:
 permissions:
   contents: read
 
+# Keep one Windows compile per branch; rapid commits cancel stale builds.
+concurrency:
+  group: muno-windows-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-windows:
     runs-on: windows-latest
