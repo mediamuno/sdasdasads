@@ -1,7 +1,7 @@
 //! Design tokens. Every widget reads colours/sizes from [`Tokens`] so themes apply everywhere.
 //!
-//! The default theme follows the look of Premiere Pro's current dark UI (values measured from
-//! black-box screenshots, see `plan/premiere/02-ui-ux.md`); fonts are Inter + JetBrains Mono (OFL).
+//! Muno's graphite-and-violet dark visual system: restrained contrast, compact professional
+//! controls and a DaVinci-inspired workspace direction. Fonts are Inter + JetBrains Mono (OFL).
 
 use std::sync::Arc;
 
@@ -10,10 +10,10 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ThemeKind {
-    /// Premiere-style darkest (default).
+    /// Muno graphite dark (default).
     #[default]
     Dark,
-    /// Slightly lighter grey panels (Premiere's brightness slider mid position).
+    /// Slightly lighter graphite panels.
     Medium,
     Light,
 }
@@ -151,7 +151,7 @@ pub struct Tokens {
 
 impl Tokens {
     pub fn for_kind(kind: ThemeKind) -> Self {
-        // Measured from Premiere 26 "Darkest" (plan/premiere/02-ui-ux.md §1).
+        // Muno graphite surfaces with a restrained violet accent.
         let dark = Tokens {
             kind,
             app_bg: Color32::from_rgb(0x0e, 0x0e, 0x12),
