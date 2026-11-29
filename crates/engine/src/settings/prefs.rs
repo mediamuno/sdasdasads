@@ -91,9 +91,9 @@ pub struct AppearancePrefs {
 impl Default for AppearancePrefs {
     fn default() -> Self {
         Self {
-            color_theme: "darkest".into(),
+            color_theme: "aurora-mint".into(),
             appearance_mode: "dark".into(),
-            dark_theme: "darkest".into(),
+            dark_theme: "aurora-mint".into(),
             light_theme: "light".into(),
             favorite_themes: Vec::new(),
             accessible_contrast: false,
