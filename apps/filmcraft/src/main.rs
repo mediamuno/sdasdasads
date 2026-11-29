@@ -552,13 +552,11 @@ fn app_creator(
                         log::error!("{e}");
                     }
                 }
-                None => {
-                    let _ = session.execute("file.openDemoProject", json!({}));
-                }
+                // Muno starts clean when there is no recent project.
+                // Never seed the editor with FilmCraft's sample/demo project.
+                None => {}
             }
         } else if !startup_flag && session.prefs.general.at_startup == "emptyProject" {
-        } else if demo {
-            let _ = session.execute("file.openDemoProject", json!({}));
         }
         if !media.is_empty() {
             let _ = session.execute("file.import", json!({"paths": media}));
